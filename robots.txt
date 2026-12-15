@@ -1,3 +1,4 @@
-# Preview build (placeholders not filled): keep search engines out.
 User-agent: *
-Disallow: /
+Allow: /
+
+Sitemap: https://humnai.ai/sitemap.xml

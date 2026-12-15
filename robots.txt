@@ -1,0 +1,3 @@
+# Preview build (placeholders not filled): keep search engines out.
+User-agent: *
+Disallow: /

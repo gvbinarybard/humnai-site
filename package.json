@@ -1,0 +1,7 @@
+{
+  "name": "humnai-site",
+  "private": true,
+  "scripts": {
+    "build:prod": "node scripts/build-prod.mjs"
+  }
+}

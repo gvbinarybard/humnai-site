@@ -1,4 +1,3 @@
-import { createHash } from "node:crypto";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 
@@ -9,27 +8,18 @@ function fail(message) {
   process.exit(1);
 }
 
-function sha10(file) {
-  return createHash("sha256").update(readFileSync(file)).digest("hex").slice(0, 10);
+function requireAsset(publicPath) {
+  const file = join(root, publicPath.slice(1));
+  try {
+    if (statSync(file).size < 1000) fail(`${publicPath} looks empty`);
+  } catch {
+    fail(`missing ${publicPath}`);
+  }
+  return { file, publicPath };
 }
 
-function hashedAsset(dir, prefix) {
-  const names = readdirSync(join(root, dir)).filter((name) => name.startsWith(prefix));
-  if (names.length !== 1) fail(`expected one ${dir}/${prefix}* asset, found ${names.length}`);
-  const name = names[0];
-  const file = join(root, dir, name);
-  const hash = name.slice(prefix.length, prefix.length + 10);
-  if (sha10(file) !== hash) fail(`${dir}/${name} does not match its content hash`);
-  return { name, file, publicPath: `/${dir}/${name}` };
-}
-
-const video = hashedAsset("assets/video", "demo-walkthrough.");
-const poster = hashedAsset("assets/img", "demo-walkthrough-poster.");
-
-if (!video.name.endsWith(".mp4")) fail("walkthrough asset must be an mp4");
-if (!poster.name.endsWith(".webp") && !poster.name.endsWith(".jpg")) {
-  fail("poster must be a webp or jpg");
-}
+const video = requireAsset("/assets/video/demo-walkthrough.mp4");
+const poster = requireAsset("/assets/img/demo-walkthrough-poster.jpg");
 if (statSync(video.file).size < 100_000) fail("walkthrough mp4 looks empty");
 
 const htmlFiles = [];
